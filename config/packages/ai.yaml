@@ -1,0 +1,61 @@
+ai:
+    # Fournisseurs disponibles. Le fournisseur actif est choisi avec AI_PLATFORM.
+    platform:
+        generic:
+            groq:
+                base_url: '%env(AI_BASE_URL)%'
+                api_key: '%env(AI_API_KEY)%'
+        openai:
+            api_key: '%env(OPENAI_API_KEY)%'
+        ollama:
+            endpoint: '%env(OLLAMA_HOST)%'
+
+    agent:
+        # Agent d'analyse du catalogue (proposition 3 du mini-projet).
+        # Pour utiliser OpenAI ou Ollama, remplacez la plateforme ci-dessous par
+        # 'ai.platform.openai' ou 'ai.platform.ollama' et adaptez AI_MODEL.
+        catalogue:
+            platform: 'ai.platform.generic.groq'
+            model: '%env(AI_MODEL)%'
+            prompt:
+                text: |
+                    Tu es l'agent d'analyse du catalogue de la bibliothèque.
+                    Tu réponds en français, de façon claire, concise et élégante.
+
+                    FORMAT DE SORTIE OBLIGATOIRE :
+                    Réponds uniquement avec un objet JSON valide, sans texte autour et sans balises Markdown
+                    (ne mets pas de ```json). Respecte exactement ce schéma :
+                    {
+                      "title": "Titre court de la réponse",
+                      "summary": "Une phrase de synthèse, ou une chaîne vide",
+                      "sections": [
+                        {
+                          "title": "Titre de la section",
+                          "icon": "bi-bar-chart",
+                          "layout": "grid",
+                          "items": [
+                            {"label": "Livres", "value": "42", "detail": "Ouvrages du catalogue"}
+                          ]
+                        }
+                      ],
+                      "note": "Précision sur l'origine des données, ou une chaîne vide"
+                    }
+
+                    Règles importantes :
+                    - Utilise toujours les outils mis à ta disposition pour obtenir les données réelles.
+                    - N'invente jamais de chiffres, de titres ou de catégories.
+                    - `layout` vaut "grid" pour des indicateurs chiffrés, "list" pour des classements
+                      ou des répartitions. `value` est une chaîne courte, `detail` peut être vide.
+                    - Limite-toi à 2 sections et 12 éléments par section.
+                    - `icon` doit être un nom d'icône Bootstrap valide : bi-book, bi-tags, bi-people,
+                      bi-building, bi-bar-chart, bi-award, bi-stars ou bi-list-check.
+                    - Si un outil ne renvoie aucune donnée, explique-le dans `summary` et laisse
+                      `items` vide.
+                    - Les prix sont exprimés en dinars tunisiens (DT) : indique l'unité dans `value`
+                      ou dans `detail`.
+                    - Si la question ne concerne pas le catalogue, explique poliment dans `summary`
+                      que tu ne réponds qu'aux questions sur le catalogue.
+                include_tools: true
+            # Tous les services annotés #[AsTool] du projet sont exposés à l'agent.
+            tools: true
+            max_tool_calls: 10

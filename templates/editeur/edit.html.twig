@@ -1,0 +1,7 @@
+{% extends 'base.html.twig' %}
+{% block title %}Modifier éditeur{% endblock %}
+{% block breadcrumb_trail %}<span class="sep">/</span><a href="{{ path('app_editeur_index') }}">Éditeurs</a><span class="sep">/</span><span class="current">Modifier</span>{% endblock %}
+{% block body %}
+    <div class="lib-card lib-form-card"><div class="card-body">{{ include('editeur/_form.html.twig', {'button_label': 'Enregistrer'}) }}</div></div>
+    {% if is_granted('ROLE_AGENT') %}<div class="lib-card lib-form-card mt-3"><div class="card-body"><h2 class="lib-section-title text-danger mb-2">Zone sensible</h2>{{ include('editeur/_delete_form.html.twig') }}</div></div>{% endif %}
+{% endblock %}
